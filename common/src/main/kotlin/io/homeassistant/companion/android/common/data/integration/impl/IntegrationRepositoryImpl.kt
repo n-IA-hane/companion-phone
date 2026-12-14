@@ -111,6 +111,7 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
         private const val PREF_SESSION_EXPIRE = "session_expire"
         private const val PREF_TRUSTED = "trusted"
         private const val PREF_NATIVE_CALLS = "native_calls"
+        private const val WEBRTC_CALLS_VERSION = 2
         private const val PREF_SEC_WARNING_NEXT = "sec_warning_last"
         private const val PREF_LAST_USED_PIPELINE_ID = "last_used_pipeline"
         private const val PREF_LAST_USED_PIPELINE_STT = "last_used_pipeline_stt"
@@ -752,7 +753,7 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
         val pushToken = deviceRegistration.pushToken ?: oldDeviceRegistration.pushToken
 
         val appData = mutableMapOf<String, Any>("push_websocket_channel" to deviceRegistration.pushWebsocket)
-        if (acceptsNativeCalls()) appData[PREF_NATIVE_CALLS] = 1
+        if (acceptsNativeCalls()) appData[PREF_NATIVE_CALLS] = WEBRTC_CALLS_VERSION
         if (!pushToken.isNullOrBlank()) {
             appData["push_url"] = PUSH_URL
             appData["push_token"] = pushToken

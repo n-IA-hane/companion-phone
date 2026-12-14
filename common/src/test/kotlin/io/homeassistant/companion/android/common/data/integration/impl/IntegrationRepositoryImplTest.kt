@@ -216,7 +216,7 @@ class IntegrationRepositoryImplTest {
         assertEquals(false, repository.acceptsNativeCalls())
         coVerify {
             integrationService.callWebhook(any(), match {
-                it is RegisterDeviceIntegrationRequest && it.data.appData?.get("native_calls") == 1
+                it is RegisterDeviceIntegrationRequest && it.data.appData?.get("native_calls") == 2
             })
         }
         coEvery { localStorage.getBooleanOrNull("${serverID}_trusted") } returns false
