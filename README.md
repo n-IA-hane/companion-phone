@@ -1,77 +1,39 @@
 # Companion Phone for Android
 
-**Independent test build 2026.12.0-test.1 by n-IA-hane.** This fork adds incoming
-audio calls to the Android app using Home Assistant authentication, local push,
-Android Telecom and WebRTC. The Open Home Foundation and the upstream app
-maintainers do not publish or endorse this build.
+The doorbell rings while your phone is locked. **Answer** from the Android notification, talk to the visitor and hang up. Your Home Assistant dashboard can stay closed.
 
-The phone package is `io.github.niahane.companionphone`. It can coexist with
-the official app. The original software is licensed under the [Apache License
-2.0](LICENSE.md). See the [change and attribution notice](NOTICE).
+[**Download the signed APK**](https://github.com/n-IA-hane/companion-phone/releases/download/v2026.12.0-test.1/Companion-Phone-2026.12.0-test.1.apk) · [Watch the call](https://github.com/n-IA-hane/companion-phone/releases/download/v2026.12.0-test.1/Companion-Phone-demo.mp4) · [Release and checksums](https://github.com/n-IA-hane/companion-phone/releases/tag/v2026.12.0-test.1)
 
-## Original upstream README
+**Android preview 2026.12.0-test.1** requires a separate [VoIP Stack](https://github.com/n-IA-hane/esphome-intercom) build with **Companion phones** and WebRTC call support. At the time of this preview that receiver is experimental. Installing the APK alone will not add it to Home Assistant.
 
-The original project description and links below refer to the upstream app.
-Its store listings, support channels and build badges cover that project.
+<img src="docs/screenshots/02-answer.png" width="285" alt="Reception calling on Android with Decline and Answer actions">
 
-# Home Assistant Companion for Android
+## Give your phone an extension
 
-[![Build Status](https://github.com/home-assistant/android/actions/workflows/onPush.yml/badge.svg)](https://github.com/home-assistant/android/actions/workflows/onPush.yml)
-[![E2E Status](https://github.com/home-assistant/android/actions/workflows/e2e.yml/badge.svg)](https://github.com/home-assistant/android/actions/workflows/e2e.yml)
-[![Play Store](https://img.shields.io/badge/Play%20Store-Download-blue?logo=google-play)](https://play.google.com/store/apps/details?id=io.homeassistant.companion.android)
-[![Play Store Beta](https://img.shields.io/badge/Play%20Store%20Beta-Download-blue?logo=google-play)](https://play.google.com/apps/testing/io.homeassistant.companion.android)
-[![Discord](https://img.shields.io/discord/330944238910963714?label=Discord&logo=discord)](https://discord.gg/c5DvZ4e)
-[![Stars](https://img.shields.io/github/stars/home-assistant/android?style=social)](https://github.com/home-assistant/android/stargazers)
+1. Install **Companion Phone** on Android 8 or later (arm64-v8a or x86_64). Sign in to Home Assistant and give the device a name you will recognize.
+2. Open **Settings > Companion app**, choose the trusted server and enable **Security > Incoming calls**. Allow notifications and microphone access. Set **Persistent connection** to **Always** for Local Push.
+3. In Home Assistant, open **Settings > Devices & services > VoIP Stack**. Edit an existing SIP account or add one with its own extension. Select the device under **Companion phones** and save.
 
-Welcome to the **Home Assistant Companion for Android**! This is the official Android app for [Home Assistant](https://www.home-assistant.io/), a powerful open-source home automation platform. Join us in building an app used by millions of users worldwide.
+<img src="docs/screenshots/05-account.png" width="540" alt="Kitchen phone selected as a receiver on a VoIP Stack account">
 
----
+Now call that extension from another phone. The PBX handles SIP and routing. Companion Phone uses your existing Home Assistant login and two-way WebRTC audio. You never enter a SIP password on Android.
 
-## Features
+You can ring several clients together. Declining on one handset lets the others keep ringing. Once you answer, Android handles the call audio route. The notification offers mute, unmute and hangup.
 
-- **Control Your Smart Home**: Seamlessly interact with your Home Assistant instance.
-- **Native Android Experience**: Leverage Android-specific features like widgets, notifications, and location tracking.
-- **Customizable**: Tailor the app to your needs with themes, dashboards, and more.
-- **Open Source**: Contribute to a project that empowers users to take control of their smart homes.
+[Installation and troubleshooting](docs/Android-user-guide.md) · [What we tested](docs/Test-report.md)
 
-## Get the app
+## Which app is this?
 
-- **[Download from the Play Store](https://play.google.com/store/apps/details?id=io.homeassistant.companion.android)**
-  Join the [Play Store Beta](https://play.google.com/apps/testing/io.homeassistant.companion.android) to test new features early.
-- **Other Stores**: The app is also available in other app stores.
+This is an independent fork of [Home Assistant Companion for Android](https://github.com/home-assistant/android). The Open Home Foundation and the upstream developers do not publish or support it. The purple handset icon, Android package, signing key and Home Assistant registration are separate. You can install it alongside the official app.
 
-## Documentation
+We use the **minimal** Android variant. Keep the official app if you depend on Firebase push, location tracking or Wear OS. Incoming calls need a live Local Push connection and a reachable WebRTC path. Try the first call on the same local network. This preview handles one incoming audio call at a time. It has no native dial pad, video calls or iOS build.
 
-Looking for help? Check out the [Home Assistant Companion Documentation](https://companion.home-assistant.io/) for detailed guides on using the app.
+## Follow the changes
 
-## Report a bug or request a feature
+- [Read the source map and calling protocol](docs/ANDROID_CHANGES.md)
+- [Compare the two Android commits with the official base](https://github.com/n-IA-hane/companion-phone/compare/22316da24c50cfa4e51cdfe9d97fe52b8277fafc...38cdf7c2eb558efd3dee9d26abb46e1ee516c1c8)
+- [Build the app, replay the patches and integrate upstream updates](docs/UPSTREAM.md)
 
-Found a bug or have an idea for a new feature? Let us know!
+Please report issues with this build [here](https://github.com/n-IA-hane/companion-phone/issues). Remove private addresses, caller details and credentials from any screenshots or logs.
 
-- **[Open a Bug Report](https://github.com/home-assistant/android/issues/new?template=bug_report.yml)**
-- **[Request a Feature](https://github.com/home-assistant/android/issues/new?template=feature_request.md)**
-
-We appreciate your feedback and contributions to make the app even better!
-
-## Contributing
-
-We are thrilled to welcome contributions from the community! This app exists thanks to the incredible efforts of the Home Assistant community. Whether you're fixing bugs, adding new features, or improving documentation, your contributions make a difference.
-
-Every contribution, big or small, is greatly appreciated. Together, we can make the Home Assistant Companion for Android even better!
-
-### Getting started
-
-1. Read the [Developer Guide](https://contributors.home-assistant.io/companion/android/).
-2. Fork the repository and create a branch for your changes.
-3. Submit a pull request and join the discussion!
-
-## Join the community
-
-Connect with other contributors and users in our vibrant **[Discord Community](https://discord.gg/c5DvZ4e)**: Join the **[#Android](https://discord.com/channels/330944238910963714/1346948551892009101)** channel to chat with developers and contributors.
-
-## Star the repository
-
-If you find this project useful, consider giving it a star on GitHub!
-It helps others discover the project and motivates us to keep improving.
-
-[![Home Assistant - A project from the Open Home Foundation](https://www.openhomefoundation.org/badges/home-assistant.png)](https://www.openhomefoundation.org/)
+[Apache 2.0](LICENSE.md) · [Attribution](NOTICE) · [Bundled notices](app/src/minimal/assets/third-party) · [KISS FFT notice](docs/KISS-FFT-NOTICE.txt)
