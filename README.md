@@ -6,6 +6,11 @@ The doorbell rings while your phone is locked. **Answer** from the Android notif
 
 **Android preview 2026.12.0-test.1** requires a separate [VoIP Stack](https://github.com/n-IA-hane/esphome-intercom) build with **Companion phones** and WebRTC call support. At the time of this preview that receiver is experimental. Installing the APK alone will not add it to Home Assistant.
 
+> [!IMPORTANT]
+> **Seeing “App not installed”?** Google Play Protect blocked this preview on a OnePlus Nord 5 running Android 16, even when downloaded directly from GitHub in Chrome. The same signed APK installed on our Android 16 emulator with Play Protect enabled. Google hasn't identified the reason for the block. We submitted an appeal.
+>
+> Keep Play Protect enabled and leave the official Home Assistant app installed. If you see the same error, [report your phone model, Android version and the exact message](https://github.com/n-IA-hane/companion-phone/issues). You can check the [release checksums](https://github.com/n-IA-hane/companion-phone/releases/tag/v2026.12.0-test.1) and the [VirusTotal report for this APK](https://www.virustotal.com/gui/file/dabacb163e2828a1327896c2c97464ea19ec5fd3bb3fb7cd145295e89e8aedbd).
+
 <img src="docs/screenshots/02-answer.png" width="285" alt="Reception calling on Android with Decline and Answer actions">
 
 ## Give your phone an extension
