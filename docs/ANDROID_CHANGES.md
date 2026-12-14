@@ -2,6 +2,8 @@
 
 ## 2026.12.0-test.2
 
+The welcome and connection error screens now load the app logo with Compose `painterResource`. This supports both the original vector artwork and the PNG used by Companion Phone. The former vector-only loader crashed on first launch before a new user could add a server. Screen readers announce the loading state while the connection opens.
+
 Incoming calls default to on for trusted servers on supported Companion Phone installations. Android still controls notification and microphone permissions. An explicit off choice remains off per server. The first registration and the existing launch registration worker both advertise protocol version 2. The frontend queues the microphone request after notification permission. It remembers the prompt across launches. A call still requires manual acceptance before audio starts.
 
 ### Remote audio

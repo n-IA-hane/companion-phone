@@ -120,7 +120,7 @@ fun LoadingScreen(modifier: Modifier = Modifier, showBrand: Boolean = false) {
         androidx.compose.foundation.layout.Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Image(
                 painter = painterResource(R.drawable.app_icon_launch),
-                contentDescription = stringResource(commonR.string.companion_phone_name),
+                contentDescription = stringResource(commonR.string.loading_content_description),
                 modifier = Modifier.size(ICON_SIZE),
             )
         }
