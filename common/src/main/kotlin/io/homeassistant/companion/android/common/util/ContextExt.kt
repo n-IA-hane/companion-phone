@@ -6,7 +6,9 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.AndroidRuntimeException
@@ -24,6 +26,19 @@ private const val PHONE_APP = "io.github.niahane.companionphone"
 
 /** Whether this installation uses the dedicated Companion Phone registration and local push. */
 fun Context.isCompanionPhone(): Boolean = packageName == PHONE_APP || packageName == "$PHONE_APP.debug"
+
+/** The registration and the call controls must agree on hardware support. */
+@Suppress("DEPRECATION") // FEATURE_TELECOM replaced FEATURE_CONNECTION_SERVICE in Android 13.
+fun Context.supportsNativeCalls(): Boolean = isCompanionPhone() &&
+    SdkVersion.isAtLeast(Build.VERSION_CODES.O) &&
+    packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE) &&
+    packageManager.hasSystemFeature(
+        if (SdkVersion.isAtLeast(Build.VERSION_CODES.TIRAMISU)) {
+            PackageManager.FEATURE_TELECOM
+        } else {
+            PackageManager.FEATURE_CONNECTION_SERVICE
+        },
+    ) && !isAutomotive() && Build.MODEL != "Quest"
 
 private const val MARKET_PREFIX = "https://play.google.com/store/apps/details?id="
 

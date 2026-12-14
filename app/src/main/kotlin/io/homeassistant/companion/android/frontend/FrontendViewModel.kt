@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.frontend
 
 import android.net.Uri
@@ -1388,7 +1389,9 @@ internal class FrontendViewModel @VisibleForTesting constructor(
             // Remove any previous navigation
             _webViewActions.emit(WebViewAction.ClearHistory())
             checkSecurityVersion(_viewState.value.serverId)
-            permissionManager.checkNotificationPermission(_viewState.value.serverId)
+            val serverId = _viewState.value.serverId
+            permissionManager.checkNotificationPermission(serverId)
+            if (_viewState.value.serverId == serverId) permissionManager.checkNativeCallPermission(serverId)
         }
         viewModelScope.launch { updateThemeColors() }
         viewModelScope.launch { applySafeAreaInsetsIfHandled() }

@@ -1,19 +1,26 @@
+// Modified by n-IA-hane for Companion Phone. See NOTICE.
 package io.homeassistant.companion.android.calls
 
 import io.homeassistant.companion.android.common.data.call.NativeCallInvitation
 import io.homeassistant.companion.android.common.data.call.NativeCallRepository
 import io.homeassistant.companion.android.webrtc.core.signaling.IceCandidateInit
 import io.homeassistant.companion.android.webrtc.core.signaling.RtcClientConfig
+import io.homeassistant.companion.android.webrtc.core.signaling.RtcIceServer
 import io.homeassistant.companion.android.webrtc.core.signaling.SignalingClient
 import io.homeassistant.companion.android.webrtc.core.signaling.SignalingEvent
 import io.homeassistant.companion.android.webrtc.core.signaling.SignalingResult
 import io.homeassistant.companion.android.webrtc.core.signaling.WebRtcSessionId
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
+
+private val ICE_LOOKUP_TIMEOUT = 2.seconds
 
 /** One audio negotiation per accepted invitation. Do not retry a stale call as a camera stream. */
 internal class NativeCallSignalingClient(
@@ -23,7 +30,22 @@ internal class NativeCallSignalingClient(
     private val opened = AtomicBoolean()
     private val id = WebRtcSessionId(invitation.callId)
 
-    override suspend fun getClientConfig() = SignalingResult.Success(RtcClientConfig())
+    override suspend fun getClientConfig(): SignalingResult.Success<RtcClientConfig> {
+        // Keep local calling available if a server is reconnecting or lacks web_rtc.
+        val servers = try {
+            withTimeoutOrNull(ICE_LOOKUP_TIMEOUT) { repository.iceServers(invitation) }.orEmpty()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            Timber.w("WebRTC server lookup unavailable, trying direct call audio")
+            emptyList()
+        }
+        val ice = servers.mapNotNull { server ->
+            val urls = server.urls.filter { it.startsWith("stun:") || it.startsWith("turn:") || it.startsWith("turns:") }
+            if (urls.isEmpty()) null else RtcIceServer(urls, server.username, server.credential)
+        }
+        return SignalingResult.Success(RtcClientConfig(iceServers = ice))
+    }
 
     override fun openSession(offerSdp: String): Flow<SignalingEvent> = flow {
         if (!opened.compareAndSet(false, true)) {

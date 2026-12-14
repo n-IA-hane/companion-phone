@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone. See NOTICE.
 package io.homeassistant.companion.android.common.data.call
 
 import io.homeassistant.companion.android.common.data.authentication.AuthenticationRepository
@@ -5,6 +6,8 @@ import io.homeassistant.companion.android.common.data.authentication.Authorizati
 import io.homeassistant.companion.android.common.data.servers.ServerConnectionStateProvider
 import io.homeassistant.companion.android.common.data.servers.ServerManager
 import io.homeassistant.companion.android.common.data.servers.UrlState
+import io.homeassistant.companion.android.common.data.websocket.WebSocketRepository
+import io.homeassistant.companion.android.common.data.websocket.impl.entities.WebRtcIceServer
 import io.homeassistant.companion.android.common.util.di.SuspendProvider
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -42,6 +45,16 @@ import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NativeCallRepositoryTest {
+    @Test
+    fun `Given two servers when answering then only query the invitation server`() = runTest {
+        val manager = mockk<ServerManager>()
+        val socket = mockk<WebSocketRepository>()
+        coEvery { manager.webSocketRepository(7) } returns socket
+        coEvery { socket.getWebRtcIceServers() } returns listOf(WebRtcIceServer(listOf("stun:example.org")))
+        val repository = NativeCallRepository(manager, SuspendProvider { error("No HTTP lookup") }, StandardTestDispatcher(testScheduler))
+        assertEquals(listOf("stun:example.org"), repository.iceServers(NativeCallInvitation(7, "call")).single().urls)
+    }
+
     @Test
     fun `Given rejected credentials when requesting a call then fail as IO and allow a clean retry`() = runTest {
         val manager = mockk<ServerManager>()

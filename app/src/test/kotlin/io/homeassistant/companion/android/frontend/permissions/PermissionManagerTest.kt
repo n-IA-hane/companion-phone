@@ -1,5 +1,7 @@
+// Modified by n-IA-hane for Companion Phone. See NOTICE.
 package io.homeassistant.companion.android.frontend.permissions
 
+import android.Manifest
 import android.os.Build
 import android.webkit.PermissionRequest as WebViewPermissionRequest
 import app.cash.turbine.turbineScope
@@ -81,6 +83,33 @@ class PermissionManagerTest {
         return mockk(relaxed = true) {
             every { getResources() } returns resources.toList().toTypedArray()
         }
+    }
+
+    @Test
+    fun `Given NativeCalls when notifications are allowed then ask for the microphone only once`() = runTest {
+        val manager = createManager(sdkInt = Build.VERSION_CODES.TIRAMISU)
+        coEvery { integrationRepository.acceptsNativeCalls() } returns true
+        coEvery { integrationRepository.claimNativeCallPermissionPrompt() } returns true andThen false
+        every { notificationStatusProvider.areNotificationsEnabled() } returns true
+        every { permissionChecker.hasPermission(Manifest.permission.RECORD_AUDIO) } returns false
+
+        val request = launch { manager.checkNativeCallPermission(serverId) }
+        advanceUntilIdle()
+        val prompt = manager.pendingPermissionRequest.value as PermissionRequest.Microphone
+        prompt.onResult(false)
+        request.join()
+        manager.checkNativeCallPermission(serverId)
+        assertNull(manager.pendingPermissionRequest.value)
+    }
+
+    @Test
+    fun `Given NativeCalls when disabled or notifications denied then skip microphone prompt`() = runTest {
+        val manager = createManager(sdkInt = Build.VERSION_CODES.TIRAMISU)
+        coEvery { integrationRepository.acceptsNativeCalls() } returns false andThen true
+        every { notificationStatusProvider.areNotificationsEnabled() } returns false
+        repeat(2) { manager.checkNativeCallPermission(serverId) }
+        assertNull(manager.pendingPermissionRequest.value)
+        coVerify(exactly = 0) { integrationRepository.claimNativeCallPermissionPrompt() }
     }
 
     // region Notification permission

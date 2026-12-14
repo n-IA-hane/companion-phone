@@ -12,6 +12,7 @@ import io.homeassistant.companion.android.common.data.websocket.impl.entities.As
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.GetConfigResponse
 import io.homeassistant.companion.android.common.util.di.SuspendProvider
 import io.homeassistant.companion.android.common.util.isCompanionPhone
+import io.homeassistant.companion.android.common.util.supportsNativeCalls
 import io.homeassistant.companion.android.di.qualifiers.NamedDeviceId
 import io.homeassistant.companion.android.di.qualifiers.NamedIntegrationStorage
 import io.homeassistant.companion.android.di.qualifiers.NamedManufacturer
@@ -76,7 +77,10 @@ interface IntegrationRepository {
     /** Whether this registration accepts native incoming calls. */
     suspend fun acceptsNativeCalls(): Boolean
 
-    /** Store this server's opt-in and update the advertised mobile app capability. */
+    /** Claim the one-time microphone prompt for a trusted, enabled phone. */
+    suspend fun claimNativeCallPermissionPrompt(): Boolean
+
+    /** Store this server's choice and update the advertised mobile app capability. */
     suspend fun setNativeCallsEnabled(enabled: Boolean)
 
     suspend fun isTrusted(): Boolean
@@ -136,6 +140,7 @@ internal class IntegrationRepositoryFactory @Inject constructor(
             osVersion = osVersion,
             deviceId = deviceId,
             phonePackage = context.packageName.takeIf { context.isCompanionPhone() },
+            callCapable = context.supportsNativeCalls(),
         )
     }
 }

@@ -1,5 +1,5 @@
 Companion Phone for Android
-Version 2026.12.0-test.1
+Version 2026.12.0-test.2
 Independent test build maintained by n-IA-hane.
 
 This distribution is based on Home Assistant Companion for Android,
@@ -12,7 +12,7 @@ The foundation and the upstream app maintainers do not publish or endorse
 this independent build.
 
 Changes for Companion Phone include a distinct Android application and
-registration identity, original phone artwork, per-server opt-in for
+registration identity, custom phone artwork, per-server controls for
 incoming calls, local notification handling, Android Telecom controls,
 authenticated call signaling and two-way audio using the upstream
 WebRTC module. Build definitions, generated dependency locks, settings,
@@ -22,3 +22,7 @@ The original Android project is distributed under the Apache License,
 Version 2.0. The complete license is included as LICENSE.md. The APK
 contains both documents under assets and retains the third-party
 license information available under Companion app settings.
+
+The Incoming calls settings icon is adapted from phone-incoming by
+Pictogrammers, licensed under Apache 2.0.
+https://pictogrammers.com/library/mdi/icon/phone-incoming/

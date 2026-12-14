@@ -1,6 +1,18 @@
 # What changed in Android
 
-This page describes **2026.12.0-test.1**. The official base is [home-assistant/android at 22316da](https://github.com/home-assistant/android/tree/22316da24c50cfa4e51cdfe9d97fe52b8277fafc). The signed app was built from [38cdf7c](https://github.com/n-IA-hane/companion-phone/tree/38cdf7c2eb558efd3dee9d26abb46e1ee516c1c8). The release tag also includes the public documentation and screenshots.
+## 2026.12.0-test.2
+
+Incoming calls default to on for trusted servers on supported Companion Phone installations. Android still controls notification and microphone permissions. An explicit off choice remains off per server. The first registration and the existing launch registration worker both advertise protocol version 2. The frontend queues the microphone request after notification permission. It remembers the prompt across launches. A call still requires manual acceptance before audio starts.
+
+### Remote audio
+
+For each answered call, the phone requests `web_rtc/ice_servers` on the existing authenticated WebSocket for the inviting server. The lookup is bounded to two seconds and uses the existing WebRTC model for single or multiple URLs. The app forwards STUN and TURN URLs and temporary credentials to the WebRTC session. It does not store them or include them in notifications. If discovery is unavailable, the app still attempts a direct connection.
+
+The matching VoIP Stack receiver reads `web_rtc.async_get_ice_servers(hass)` for each offer. Its aiortc version uses one STUN and one TURN server, so place a compatible entry first. Calls still use two-way WebRTC audio. The Local Push connection carries invitations and cancellation, while the call API handles SDP and ICE candidates.
+
+## 2026.12.0-test.1
+
+This section describes **2026.12.0-test.1**. The official base is [home-assistant/android at 22316da](https://github.com/home-assistant/android/tree/22316da24c50cfa4e51cdfe9d97fe52b8277fafc). The signed app was built from [38cdf7c](https://github.com/n-IA-hane/companion-phone/tree/38cdf7c2eb558efd3dee9d26abb46e1ee516c1c8). The release tag also includes the public documentation and screenshots.
 
 | Commit | Purpose |
 | --- | --- |

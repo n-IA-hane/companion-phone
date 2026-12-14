@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -118,7 +119,7 @@ fun LoadingScreen(modifier: Modifier = Modifier, showBrand: Boolean = false) {
         // Match the independent launcher artwork throughout the native startup sequence.
         androidx.compose.foundation.layout.Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Image(
-                imageVector = ImageVector.vectorResource(R.drawable.app_icon_launch),
+                painter = painterResource(R.drawable.app_icon_launch),
                 contentDescription = stringResource(commonR.string.companion_phone_name),
                 modifier = Modifier.size(ICON_SIZE),
             )
@@ -218,7 +219,7 @@ private fun LoadingIcon(offset: Dp, modifier: Modifier = Modifier) {
     }
     val dotScales = logoDotScales()
     Image(
-        imageVector = ImageVector.vectorResource(R.drawable.app_icon_launch),
+        painter = painterResource(R.drawable.app_icon_launch),
         contentDescription = stringResource(commonR.string.loading_content_description),
         modifier = modifier
             .size(ICON_SIZE)

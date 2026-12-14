@@ -1,6 +1,6 @@
 # Companion Phone for Android
 
-**Independent test build 2026.12.0-test.1**
+**Companion Phone 2026.12.0 previews**
 
 This preview requires a separate development build of [VoIP Stack](https://github.com/n-IA-hane/esphome-intercom) with the Companion phones selector and WebRTC call support. The APK alone cannot enable phone calls on an older server.
 
@@ -19,15 +19,19 @@ Keep the official app if you use Google push notifications, location tracking fo
 ## Install and connect
 
 1. Download the [signed test APK](https://github.com/n-IA-hane/companion-phone/releases/download/v2026.12.0-test.1/Companion-Phone-2026.12.0-test.1.apk). Check its SHA-256 checksum against the one supplied for that build. Review [Android's guidance for apps installed outside Google Play](https://support.google.com/android/answer/9457058?hl=en) before opening it.
-2. Install **Companion Phone** and open the purple handset icon. The release package is `io.github.niahane.companionphone`.
+2. Install **Companion Phone** and open the blue house and red phone icon. The release package is `io.github.niahane.companionphone`.
 3. Connect to your server and sign in with your usual Home Assistant account. Give this installation a distinctive name, such as **Alex's call phone**. It has its own login session and mobile device registration.
 
-## Enable calls on this phone
+## Check incoming calls
 
 1. In Companion Phone, open **Settings > Companion app** and tap the server running VoIP Stack.
-2. Under **Security**, turn on **Incoming calls**. The switch depends on **Remotely control app & device**. Only allow remote control for a server you trust.
+2. Under **Security**, check **Incoming calls**. Only allow **Remotely control app & device** for a server you trust.
+   - **test.1** starts with calls off. Turn on the switch to appear in VoIP Stack.
+   - **test.2** starts with calls on for trusted servers on supported phones. An explicit off setting survives updates. Open the app after updating so it can refresh the server registration.
 3. Allow microphone access and notifications. Allow local network access if Android requests it. The call microphone starts after you answer and the server accepts your request.
 4. On that server page, set **Persistent connection** to **Always**. [Local Push](https://companion.home-assistant.io/docs/notifications/notification-local/) needs a live connection. Android may display a persistent notification and battery use may increase.
+
+<img src="screenshots/incoming-calls.png" width="270" alt="Incoming calls under Security in the Android server settings">
 
 ## Choose which number rings
 
@@ -36,7 +40,7 @@ In Home Assistant, open **Settings > Devices & services > VoIP Stack**.
 - For an independent number, choose **Add SIP account**, enter a name and a unique **Extension**, and keep the generated SIP password on the server.
 - To ring alongside an existing phone, edit its SIP account.
 
-Under **Companion phones**, select the device name you chose and save. If the list is empty, confirm that you enabled calls on the right server and reopen the editor. A saved registration can remain listed while the phone is offline. You can receive calls without a dashboard card or notification automation.
+Under **Companion phones**, select the device name you chose and save. If you see only instructions, close the editor. Check Incoming calls on the correct server, then reopen the editor to refresh the list. A saved registration can remain listed while the phone is offline. You can receive calls without a dashboard card or notification automation.
 
 If the app shows **Could not update this server**, check the connection, then turn the switch off and on to retry registration.
 
@@ -48,15 +52,22 @@ Use **Mute** and **Unmute** in the ongoing notification. A system microphone mut
 
 This test build handles one incoming audio call at a time. Native outgoing calls, a dial pad and video calling are outside this test.
 
+## Calls away from home
+
+Opening a dashboard or receiving a ring proves that the phone can reach Home Assistant. The conversation needs its own WebRTC audio path.
+
+With **test.2** and the matching VoIP Stack update, both ends use the [Home Assistant WebRTC settings](https://www.home-assistant.io/integrations/web_rtc/). STUN helps peers find a direct route. Some mobile networks require a TURN relay. If Home Assistant supplies one, the app requests its current credentials when you answer. A working VPN can also provide a direct route. No phone-side SIP settings are required. The earlier test.1 app does not fetch ICE servers.
+
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
 | **Incoming calls** is missing | Check that you opened Companion Phone on a supported device. |
+| **Companion phones** shows only text | [Check Incoming calls](#check-incoming-calls) in Companion Phone. Close the SIP account editor and open it again. |
 | **Companion phones** is missing | Check the VoIP Stack version, confirm you selected the same server and reopen the SIP account editor after enabling calls. |
 | The phone stays silent | Check the selected device, permissions, Do Not Disturb, forwarding and the Android **Incoming calls** notification channel. |
 | Calls arrive only with the app open | Check **Persistent connection > Always** and Android background restrictions. Reopen the app after a force stop. This build has no Firebase fallback to wake a stopped app. |
-| The phone rings but audio fails | Check microphone permission, mute and the selected output. Retry on the local network. Remote dashboard access alone does not establish a WebRTC audio path. This build has no TURN relay configuration. |
+| The phone rings but audio fails | Check microphone permission, mute and the selected output. Retry on the local network. Remote dashboard access alone does not establish a WebRTC audio path. See [Calls away from home](#calls-away-from-home). |
 | Both apps show alerts | Check whether a separate automation sends a dashboard notification to the official app. |
 
 ## Disable or update

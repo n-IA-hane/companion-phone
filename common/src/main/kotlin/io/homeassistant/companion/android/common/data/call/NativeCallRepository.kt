@@ -1,7 +1,9 @@
+// Modified by n-IA-hane for Companion Phone. See NOTICE.
 package io.homeassistant.companion.android.common.data.call
 
 import io.homeassistant.companion.android.common.data.servers.ServerManager
 import io.homeassistant.companion.android.common.data.servers.firstUrlOrNull
+import io.homeassistant.companion.android.common.data.websocket.impl.entities.WebRtcIceServer
 import io.homeassistant.companion.android.common.util.di.SuspendProvider
 import io.homeassistant.companion.android.common.util.kotlinJsonMapper
 import java.io.IOException
@@ -35,6 +37,10 @@ class NativeCallRepository @Inject constructor(
     private val clientProvider: SuspendProvider<OkHttpClient>,
     @NativeCallIoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
+    /** Resolve fresh TURN credentials on the invitation's server, never the active dashboard. */
+    suspend fun iceServers(invitation: NativeCallInvitation): List<WebRtcIceServer> =
+        serverManager.webSocketRepository(invitation.serverId).getWebRtcIceServers()
+
     /** Fetch the current generation or execute a control action on it. */
     suspend fun request(invitation: NativeCallInvitation, action: String? = null): NativeCallDescription {
         val body = action?.let { buildJsonObject { put("action", it) } }

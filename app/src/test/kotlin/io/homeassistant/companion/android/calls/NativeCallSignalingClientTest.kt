@@ -1,8 +1,10 @@
+// Modified by n-IA-hane for Companion Phone. See NOTICE.
 package io.homeassistant.companion.android.calls
 
 import app.cash.turbine.test
 import io.homeassistant.companion.android.common.data.call.NativeCallInvitation
 import io.homeassistant.companion.android.common.data.call.NativeCallRepository
+import io.homeassistant.companion.android.common.data.websocket.impl.entities.WebRtcIceServer
 import io.homeassistant.companion.android.webrtc.core.signaling.IceCandidateInit
 import io.homeassistant.companion.android.webrtc.core.signaling.SignalingEvent
 import io.homeassistant.companion.android.webrtc.core.signaling.WebRtcSessionId
@@ -22,6 +24,26 @@ class NativeCallSignalingClientTest {
     private val client = NativeCallSignalingClient(invitation, repository)
     private val id = WebRtcSessionId("call")
     private val candidate = IceCandidateInit("candidate:1", "0", 0)
+
+    @Test
+    fun `Given rotating relay credentials when connecting then fetch the current configuration`() = runTest {
+        val urls = listOf("turn:relay.example.org:3478", "turns:relay.example.org:443")
+        coEvery { repository.iceServers(invitation) } returns
+            listOf(WebRtcIceServer(urls, "u", "first")) andThen listOf(WebRtcIceServer(urls, "u", "second"))
+        val first = client.getClientConfig().value.iceServers.single()
+        assertEquals(urls, first.urls)
+        assertEquals("u", first.username)
+        assertEquals("first", first.credential)
+        assertEquals("second", client.getClientConfig().value.iceServers.single().credential)
+    }
+
+    @Test
+    fun `Given an unavailable websocket when answering then still try direct audio`() = runTest {
+        coEvery { repository.iceServers(invitation) } throws IOException()
+        assertTrue(client.getClientConfig().value.iceServers.isEmpty())
+        coEvery { repository.iceServers(invitation) } coAnswers { kotlinx.coroutines.awaitCancellation() }
+        assertTrue(client.getClientConfig().value.iceServers.isEmpty())
+    }
 
     @Test
     fun `Given an accepted call when negotiating then bind ICE and prevent renegotiation`() = runTest {

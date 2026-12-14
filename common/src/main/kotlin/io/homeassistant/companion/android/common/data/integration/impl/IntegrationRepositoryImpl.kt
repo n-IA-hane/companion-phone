@@ -90,6 +90,7 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
     @NamedOsVersion private val osVersion: String,
     @NamedDeviceId private val deviceId: String,
     @Assisted private val phonePackage: String? = null,
+    @Assisted private val callCapable: Boolean = false,
 ) : IntegrationRepository {
 
     companion object {
@@ -111,6 +112,7 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
         private const val PREF_SESSION_EXPIRE = "session_expire"
         private const val PREF_TRUSTED = "trusted"
         private const val PREF_NATIVE_CALLS = "native_calls"
+        private const val PREF_CALL_PERMISSION_ASKED = "native_call_permission_asked"
         private const val WEBRTC_CALLS_VERSION = 2
         private const val PREF_SEC_WARNING_NEXT = "sec_warning_last"
         private const val PREF_LAST_USED_PIPELINE_ID = "last_used_pipeline"
@@ -366,11 +368,18 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
 
     private suspend fun getSessionExpireMillis(): Long = localStorage.getLong("${serverId}_$PREF_SESSION_EXPIRE") ?: 0
 
-    override suspend fun acceptsNativeCalls(): Boolean = phonePackage != null &&
-        localStorage.getBooleanOrNull("${serverId}_$PREF_NATIVE_CALLS") == true && isTrusted()
+    override suspend fun acceptsNativeCalls(): Boolean = phonePackage != null && callCapable &&
+        isTrusted() && localStorage.getBooleanOrNull("${serverId}_$PREF_NATIVE_CALLS") != false
+
+    override suspend fun claimNativeCallPermissionPrompt(): Boolean {
+        // Android grants microphone access per installation, even with multiple servers.
+        if (!acceptsNativeCalls() || localStorage.getBooleanOrNull(PREF_CALL_PERMISSION_ASKED) == true) return false
+        localStorage.putBoolean(PREF_CALL_PERMISSION_ASKED, true)
+        return true
+    }
 
     override suspend fun setNativeCallsEnabled(enabled: Boolean) {
-        require(!enabled || (phonePackage != null && isTrusted())) { "Native calls require a trusted server" }
+        require(!enabled || (phonePackage != null && callCapable && isTrusted())) { "Native calls require a trusted server" }
         localStorage.putBoolean("${serverId}_$PREF_NATIVE_CALLS", enabled)
         updateRegistration(DeviceRegistration(), allowReregistration = false)
     }

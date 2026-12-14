@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.frontend.permissions
 
 import android.Manifest
@@ -307,6 +308,14 @@ internal class PermissionManager @Inject constructor(
             )
         }
         serverManager.integrationRepository(serverId).setAskNotificationPermission(false)
+    }
+
+    /** Run after the notification prompt and leave microphone access under Android control. */
+    suspend fun checkNativeCallPermission(serverId: Int) {
+        val registration = serverManager.integrationRepository(serverId)
+        if (!registration.acceptsNativeCalls() || !notificationStatusProvider.areNotificationsEnabled()) return
+        if (permissionChecker.hasPermission(Manifest.permission.RECORD_AUDIO)) return
+        if (registration.claimNativeCallPermissionPrompt()) checkMicrophonePermission()
     }
 
     private suspend fun shouldAskNotificationPermission(serverId: Int): Boolean {

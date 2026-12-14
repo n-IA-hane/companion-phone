@@ -53,6 +53,7 @@
             android:summary="@string/trust_server_summary"/>
         <SwitchPreference
             android:key="native_calls"
+            android:icon="@drawable/ic_phone_incoming"
             android:persistent="false"
             android:dependency="trust_server"
             android:title="@string/native_calls"

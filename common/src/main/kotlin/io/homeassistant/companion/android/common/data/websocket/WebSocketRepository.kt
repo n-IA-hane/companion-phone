@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone. See NOTICE.
 package io.homeassistant.companion.android.common.data.websocket
 
 import io.homeassistant.companion.android.common.data.integration.EntityFilter
@@ -32,6 +33,7 @@ import io.homeassistant.companion.android.common.data.websocket.impl.entities.Th
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.TriggerEvent
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.WebRtcCandidate
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.WebRtcEvent
+import io.homeassistant.companion.android.common.data.websocket.impl.entities.WebRtcIceServer
 import javax.inject.Inject
 import javax.inject.Provider
 import kotlinx.coroutines.flow.Flow
@@ -193,6 +195,9 @@ interface WebSocketRepository {
      * a successful response.
      */
     suspend fun getCameraCapabilities(entityId: String): CameraCapabilitiesResponse?
+
+    /** Get the server's WebRTC traversal configuration independently of any camera entity. */
+    suspend fun getWebRtcIceServers(): List<WebRtcIceServer>
 
     /**
      * Get the WebRTC client configuration (STUN/TURN servers and optional data channel label) to

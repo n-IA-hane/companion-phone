@@ -196,24 +196,24 @@ class IntegrationRepositoryImplTest {
         coVerify { localStorage.putBoolean("${otherServerId}_$PREF_ASK_NOTIFICATION_PERMISSION", false) }
     }
 
+    private fun phoneRepository(capable: Boolean = true) = IntegrationRepositoryImpl(
+        integrationService, serverManager, serverID, localStorage, "", "", "", "",
+        phonePackage = "io.github.niahane.companionphone",
+        callCapable = capable,
+    )
+
     @Test
-    fun `Given NativeCalls when the phone opts in then advertise only on the trusted registration`() = runTest {
-        val phone = IntegrationRepositoryImpl(
-            integrationService, serverManager, serverID, localStorage, "", "", "", "",
-            phonePackage = "io.github.niahane.companionphone",
-        )
-        var enabled = false
-        coEvery { localStorage.getBooleanOrNull("${serverID}_native_calls") } answers { enabled }
-        coEvery { localStorage.getBooleanOrNull("${serverID}_trusted") } returns true
-        coEvery { localStorage.putBoolean("${serverID}_native_calls", any()) } answers { enabled = secondArg() }
+    fun `Given NativeCalls without a preference when registering then advertise only on supported trusted phones`() = runTest {
+        val phone = phoneRepository()
+        coEvery { localStorage.getBooleanOrNull("${serverID}_native_calls") } returns null
+        coEvery { localStorage.getBooleanOrNull("${serverID}_trusted") } returns null
         coEvery { localStorage.getString(any()) } returns null
-        coEvery { integrationService.callWebhook(any(), any()) } answers {
-            Response.success("content".toResponseBody())
-        }
-        assertEquals(false, phone.acceptsNativeCalls())
-        phone.setNativeCallsEnabled(true)
+        coEvery { integrationService.callWebhook(any(), any()) } answers { Response.success("content".toResponseBody()) }
+
         assertEquals(true, phone.acceptsNativeCalls())
         assertEquals(false, repository.acceptsNativeCalls())
+        assertEquals(false, phoneRepository(capable = false).acceptsNativeCalls())
+        phone.updateRegistration(DeviceRegistration())
         coVerify {
             integrationService.callWebhook(any(), match {
                 it is RegisterDeviceIntegrationRequest && it.data.appData?.get("native_calls") == 2
@@ -221,12 +221,40 @@ class IntegrationRepositoryImplTest {
         }
         coEvery { localStorage.getBooleanOrNull("${serverID}_trusted") } returns false
         assertEquals(false, phone.acceptsNativeCalls())
-        phone.setNativeCallsEnabled(false)
+        assertEquals(false, phone.claimNativeCallPermissionPrompt())
+    }
+
+    @Test
+    fun `Given NativeCalls when explicitly disabled then preserve the choice after restart`() = runTest {
+        var enabled: Boolean? = null
+        coEvery { localStorage.getBooleanOrNull("${serverID}_native_calls") } answers { enabled }
+        coEvery { localStorage.getBooleanOrNull("${serverID}_trusted") } returns true
+        coEvery { localStorage.putBoolean("${serverID}_native_calls", any()) } answers { enabled = secondArg<Boolean>() }
+        coEvery { localStorage.getString(any()) } returns null
+        coEvery { integrationService.callWebhook(any(), any()) } answers { Response.success("content".toResponseBody()) }
+
+        phoneRepository().setNativeCallsEnabled(false)
+        val restarted = phoneRepository()
+        assertEquals(false, restarted.acceptsNativeCalls())
+        assertEquals(false, restarted.claimNativeCallPermissionPrompt())
         coVerify {
             integrationService.callWebhook(any(), match {
                 it is RegisterDeviceIntegrationRequest && it.data.appData?.containsKey("native_calls") == false
             })
         }
+        restarted.setNativeCallsEnabled(true)
+        assertEquals(true, phoneRepository().acceptsNativeCalls())
+    }
+
+    @Test
+    fun `Given NativeCalls when opening the dashboard repeatedly then ask for microphone once`() = runTest {
+        coEvery { localStorage.getBooleanOrNull("${serverID}_native_calls") } returns null
+        coEvery { localStorage.getBooleanOrNull("${serverID}_trusted") } returns true
+        coEvery { localStorage.getBooleanOrNull("native_call_permission_asked") } returns null andThen true
+        coEvery { localStorage.putBoolean("native_call_permission_asked", true) } returns Unit
+        assertEquals(true, phoneRepository().claimNativeCallPermissionPrompt())
+        assertEquals(false, phoneRepository().claimNativeCallPermissionPrompt())
+        coVerify(exactly = 1) { localStorage.putBoolean("native_call_permission_asked", true) }
     }
 
     @Nested

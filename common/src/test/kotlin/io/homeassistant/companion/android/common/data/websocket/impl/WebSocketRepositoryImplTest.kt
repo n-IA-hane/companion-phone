@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone. See NOTICE.
 package io.homeassistant.companion.android.common.data.websocket.impl
 
 import io.homeassistant.companion.android.common.data.integration.EntityFilter
@@ -662,6 +663,21 @@ class WebSocketRepositoryImplTest {
             success = true,
             result = kotlinJsonMapper.parseToJsonElement(resultJson),
         )
+
+        @Test
+        fun `Given NativeCalls when resolving WebRTC then use the server command with no camera`() = runTest {
+            val request = captureSentMessage(
+                successResponse(
+                    """[{"urls":"stun:example.org:80"},{"urls":["turns:relay.example.org:443"],"username":"u","credential":"p"}]""",
+                ),
+            )
+            val servers = repository.getWebRtcIceServers()
+            assertEquals(mapOf("type" to "web_rtc/ice_servers"), request.captured)
+            assertEquals(listOf("stun:example.org:80"), servers.first().urls)
+            assertEquals(listOf("turns:relay.example.org:443"), servers.last().urls)
+            assertEquals("u", servers.last().username)
+            assertEquals("p", servers.last().credential)
+        }
 
         @Test
         fun `Given a camera When getting capabilities Then message is sent and response decoded`() = runTest {

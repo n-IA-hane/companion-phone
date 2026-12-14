@@ -40,6 +40,8 @@
     <string name="always_show_first_view_on_app_start_summary">The first view of the default dashboard is shown as soon as the app is opened</string>
     <string name="app_name">Home Assistant</string>
     <string name="native_calls">Incoming calls</string>
+    <string name="native_calls_permissions_missing">Allow microphone and notifications in Android app settings to receive calls.</string>
+    <string name="native_calls_default">Incoming audio calls are now on by default for trusted servers. To turn them off, choose a server and open Security.</string>
     <string name="native_calls_summary">Answer audio calls from this server using Android call controls. The microphone turns on only when you answer.</string>
     <string name="native_calls_registration_failed">Could not update this server. Check your connection and try again.</string>
     <string name="native_call_mute">Mute</string>

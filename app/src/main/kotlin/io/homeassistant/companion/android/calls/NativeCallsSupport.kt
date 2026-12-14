@@ -4,24 +4,8 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.content.ContextCompat
-import io.homeassistant.companion.android.common.util.SdkVersion
-import io.homeassistant.companion.android.common.util.isAutomotive
-import io.homeassistant.companion.android.common.util.isCompanionPhone
-import io.homeassistant.companion.android.util.QuestUtil
-
-@Suppress("DEPRECATION") // FEATURE_TELECOM replaced FEATURE_CONNECTION_SERVICE in Android 13.
-internal fun Context.supportsNativeCalls(): Boolean = isCompanionPhone() &&
-    SdkVersion.isAtLeast(Build.VERSION_CODES.O) &&
-    packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE) &&
-    packageManager.hasSystemFeature(
-        if (SdkVersion.isAtLeast(Build.VERSION_CODES.TIRAMISU)) {
-            PackageManager.FEATURE_TELECOM
-        } else {
-            PackageManager.FEATURE_CONNECTION_SERVICE
-        },
-    ) && !isAutomotive() && !QuestUtil.isQuest
+import io.homeassistant.companion.android.common.util.supportsNativeCalls
 
 internal fun Context.canReceiveNativeCalls(): Boolean = supportsNativeCalls() &&
     ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED &&

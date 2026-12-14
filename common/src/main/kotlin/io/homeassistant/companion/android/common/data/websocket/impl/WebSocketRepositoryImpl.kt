@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone. See NOTICE.
 package io.homeassistant.companion.android.common.data.websocket.impl
 
 import io.homeassistant.companion.android.common.data.HomeAssistantVersion
@@ -50,6 +51,7 @@ import io.homeassistant.companion.android.common.data.websocket.impl.entities.Th
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.TriggerEvent
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.WebRtcCandidate
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.WebRtcEvent
+import io.homeassistant.companion.android.common.data.websocket.impl.entities.WebRtcIceServer
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.toDisplayResponse
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.webRtcJsonMapper
 import io.homeassistant.companion.android.common.util.kotlinJsonMapper
@@ -510,6 +512,12 @@ class WebSocketRepositoryImpl internal constructor(
         )
 
         return mapResponse(socketResponse)
+    }
+
+    override suspend fun getWebRtcIceServers(): List<WebRtcIceServer> {
+        val response = webSocketCore.sendMessage(mapOf("type" to "web_rtc/ice_servers"))
+        val result = response?.takeIf { it.success == true }?.result ?: return emptyList()
+        return webRtcJsonMapper.decodeFromJsonElement(result)
     }
 
     override suspend fun getCameraWebRtcClientConfig(entityId: String): CameraWebRtcClientConfigResponse? {

@@ -27,9 +27,9 @@ android {
         named("minimal") {
             applicationId = "io.github.niahane.companionphone"
             applicationIdSuffix = ""
-            versionName = "2026.12.0-test.1"
+            versionName = "2026.12.0-test.2"
             versionNameSuffix = ""
-            versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 202612001
+            versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 202612002
         }
     }
 

@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone. See NOTICE.
 include(
     ":common",
     ":app",
@@ -37,6 +38,11 @@ plugins {
 extensions.configure<org.ajoberstar.reckon.gradle.ReckonExtension>("reckon") {
     val isCiBuild = providers.environmentVariable("CI").isPresent
 
+    // Companion Phone preview tags have their own version in the minimal app flavor.
+    val upstreamTags = org.ajoberstar.reckon.core.VersionTagParser.getDefault()
+    setTagParser { tag ->
+        if (tag.startsWith("v") && "-test." in tag) java.util.Optional.empty() else upstreamTags.parse(tag)
+    }
     setDefaultInferredScope("patch")
     if (!isCiBuild) {
         // Use a snapshot version scheme with Reckon when not running in CI, which allows caching to

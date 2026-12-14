@@ -34,7 +34,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.homeassistant.companion.android.R
 import io.homeassistant.companion.android.authenticator.Authenticator.Companion.AuthenticationResult
 import io.homeassistant.companion.android.calls.canReceiveNativeCalls
-import io.homeassistant.companion.android.calls.supportsNativeCalls
+import io.homeassistant.companion.android.common.util.supportsNativeCalls
 import io.homeassistant.companion.android.common.R as commonR
 import io.homeassistant.companion.android.common.util.SdkVersion
 import io.homeassistant.companion.android.frontend.navigation.FrontendTarget
@@ -95,6 +95,9 @@ class ServerSettingsFragment :
         val preference = findPreference<SwitchPreference>("native_calls") ?: return
         lifecycleScope.launch {
             preference.isChecked = presenter.acceptsNativeCalls()
+            if (preference.isChecked && !requireContext().canReceiveNativeCalls()) {
+                preference.setSummary(commonR.string.native_calls_permissions_missing)
+            }
             preference.isVisible = true
         }
         preference.setOnPreferenceChangeListener { _, requested ->

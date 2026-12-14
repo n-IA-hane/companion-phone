@@ -16,8 +16,10 @@ The doorbell rings while your phone is locked. **Answer** from the Android notif
 ## Give your phone an extension
 
 1. Install **Companion Phone** on Android 8 or later (arm64-v8a or x86_64). Sign in to Home Assistant and give the device a name you will recognize.
-2. Open **Settings > Companion app**, choose the trusted server and enable **Security > Incoming calls**. Allow notifications and microphone access. Set **Persistent connection** to **Always** for Local Push.
+2. **Using the published test.1 APK? Turn on Incoming calls first.** Open **Settings > Companion app > your server > Security > Incoming calls**. Allow notifications and microphone access. Set **Persistent connection** to **Always**. In test.2, calls default to on for trusted servers unless you previously switched them off.
 3. In Home Assistant, open **Settings > Devices & services > VoIP Stack**. Edit an existing SIP account or add one with its own extension. Select the device under **Companion phones** and save.
+
+**Only see the Companion phones description?** Close the account editor, check the switch in [the Android server settings](docs/Android-user-guide.md#check-incoming-calls) and reopen the editor. The picker appears when at least one phone has registered call support.
 
 <img src="docs/screenshots/05-account.png" width="540" alt="Kitchen phone selected as a receiver on a VoIP Stack account">
 
@@ -29,9 +31,9 @@ You can ring several clients together. Declining on one handset lets the others 
 
 ## Which app is this?
 
-This is an independent fork of [Home Assistant Companion for Android](https://github.com/home-assistant/android). The Open Home Foundation and the upstream developers do not publish or support it. The purple handset icon, Android package, signing key and Home Assistant registration are separate. You can install it alongside the official app.
+This is an independent fork of [Home Assistant Companion for Android](https://github.com/home-assistant/android). The Open Home Foundation and the upstream developers do not publish or support it. The new blue house and red phone icon, Android package, signing key and Home Assistant registration are separate. You can install it alongside the official app.
 
-We use the **minimal** Android variant. Keep the official app if you depend on Firebase push, location tracking or Wear OS. Incoming calls need a live Local Push connection and a reachable WebRTC path. Try the first call on the same local network. This preview handles one incoming audio call at a time. It has no native dial pad, video calls or iOS build.
+We use the **minimal** Android variant. Keep the official app if you depend on Firebase push, location tracking or Wear OS. Incoming calls need a live Local Push connection and a reachable WebRTC path. Try the first call on the same local network. For other networks see [Calls away from home](docs/Android-user-guide.md#calls-away-from-home). This preview handles one incoming audio call at a time. It has no native dial pad, video calls or iOS build.
 
 ## Follow the changes
 

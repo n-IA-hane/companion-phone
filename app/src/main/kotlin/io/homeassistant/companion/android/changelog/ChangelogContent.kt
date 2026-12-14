@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.changelog
 
 import io.homeassistant.companion.android.common.R as commonR
@@ -16,6 +17,10 @@ import io.homeassistant.companion.android.settings.SettingsActivity
  */
 internal val currentChangelog = Changelog(
     new = listOf(
+        ChangelogEntry(
+            contentRes = commonR.string.native_calls_default,
+            platforms = setOf(ChangelogPlatform.APP),
+        ),
         ChangelogEntry(
             contentRes = commonR.string.changelog_entry_edge_gestures,
             platforms = setOf(ChangelogPlatform.APP, ChangelogPlatform.AUTOMOTIVE),
