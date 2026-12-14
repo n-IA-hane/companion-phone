@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <Preference
@@ -50,6 +51,13 @@
             android:icon="@drawable/ic_settings_remote"
             android:title="@string/trust_server_title"
             android:summary="@string/trust_server_summary"/>
+        <SwitchPreference
+            android:key="native_calls"
+            android:persistent="false"
+            android:dependency="trust_server"
+            android:title="@string/native_calls"
+            android:summary="@string/native_calls_summary"
+            app:isPreferenceVisible="false"/>
         <SwitchPreference
             android:key="app_lock"
             android:icon="@drawable/ic_lock"

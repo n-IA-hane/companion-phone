@@ -1,5 +1,7 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.onboarding.nameyourdevice
 
+import android.content.Context
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
@@ -8,12 +10,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import io.homeassistant.companion.android.common.R as commonR
 import io.homeassistant.companion.android.common.data.authentication.ServerRegistrationRepository
 import io.homeassistant.companion.android.common.data.integration.DeviceRegistration
 import io.homeassistant.companion.android.common.data.servers.ServerManager
 import io.homeassistant.companion.android.common.util.AppVersion
 import io.homeassistant.companion.android.common.util.MessagingTokenProvider
+import io.homeassistant.companion.android.common.util.isCompanionPhone
 import io.homeassistant.companion.android.onboarding.nameyourdevice.navigation.NameYourDeviceRoute
 import io.homeassistant.companion.android.util.isPubliclyAccessible
 import java.net.URL
@@ -65,6 +69,7 @@ internal class NameYourDeviceViewModel @VisibleForTesting constructor(
     @Inject
     constructor(
         savedStateHandle: SavedStateHandle,
+        @ApplicationContext context: Context,
         serverManager: ServerManager,
         serverRegistrationRepository: ServerRegistrationRepository,
         appVersion: AppVersion,
@@ -75,6 +80,7 @@ internal class NameYourDeviceViewModel @VisibleForTesting constructor(
         serverRegistrationRepository,
         appVersion,
         messagingTokenProvider,
+        if (context.isCompanionPhone()) "${context.getString(commonR.string.companion_phone_name)} ${Build.MODEL}" else Build.MODEL,
     )
 
     private val _navigationEventsFlow = Channel<NameYourDeviceNavigationEvent>(Channel.BUFFERED)

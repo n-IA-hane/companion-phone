@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="phone_background">#261441</color>
+    <string name="app_name">Companion Phone</string>
+    <string name="welcome_hass">Welcome to Companion Phone</string>
+    <string name="welcome_home_assistant_title">Companion Phone</string>
+    <string name="welcome_details">Connect to your Home Assistant server and choose whether to receive audio calls.\n\nThis independent test build is based on Home Assistant Companion for Android. It is maintained separately from the official app.</string>
+    <string name="home_assistant_branding_icon_content_description">Companion Phone icon</string>
+    <string name="application_version">Companion Phone version</string>
+    <string name="app_version_info">Companion Phone · Independent test build</string>
+    <string name="licenses_summary">View third-party licenses. This independent app is based on Home Assistant Companion for Android, licensed under Apache 2.0.</string>
+    <string name="privacy_policy">Upstream privacy policy</string>
+</resources>

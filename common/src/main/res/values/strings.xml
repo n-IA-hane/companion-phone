@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="aa_launch_native">Native mode</string>
     <string name="aa_driving_optimized_change">Use Home Assistant in drive mode?</string>
@@ -38,6 +39,15 @@
     <string name="always_show_first_view_on_app_start">Always show first view when opening app</string>
     <string name="always_show_first_view_on_app_start_summary">The first view of the default dashboard is shown as soon as the app is opened</string>
     <string name="app_name">Home Assistant</string>
+    <string name="native_calls">Incoming calls</string>
+    <string name="native_calls_summary">Answer audio calls from this server using Android call controls. The microphone turns on only when you answer.</string>
+    <string name="native_calls_registration_failed">Could not update this server. Check your connection and try again.</string>
+    <string name="native_call_mute">Mute</string>
+    <string name="native_call_unmute">Unmute</string>
+    <string name="native_call_incoming">Incoming audio call</string>
+    <string name="native_call_connecting">Connecting…</string>
+    <string name="native_call_active">Audio call in progress</string>
+    <string name="companion_phone_name" translatable="false">Companion Phone</string>
     <string name="play_services_unavailable_full_flavor">Google Play services are unavailable. This version of the app may crash. Use the minimal version instead.</string>
     <string name="app_version_info">App version info</string>
     <string name="application_version">Application version</string>

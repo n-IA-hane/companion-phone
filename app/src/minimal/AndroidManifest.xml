@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+
+    <application
+        android:banner="@drawable/companion_phone_banner"
+        android:icon="@mipmap/companion_phone"
+        android:label="@string/companion_phone_name"
+        android:roundIcon="@mipmap/companion_phone"
+        tools:replace="android:banner,android:icon,android:label,android:roundIcon">
+        <service
+            android:name=".calls.NativeCallService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|microphone" />
+    </application>
+</manifest>

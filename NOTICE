@@ -1,0 +1,24 @@
+Companion Phone for Android
+Version 2026.12.0-test.1
+Independent test build maintained by n-IA-hane.
+
+This distribution is based on Home Assistant Companion for Android,
+developed by the Home Assistant contributors.
+https://github.com/home-assistant/android
+Upstream revision 22316da24c50cfa4e51cdfe9d97fe52b8277fafc
+
+Home Assistant and its logo are trademarks of the Open Home Foundation.
+The foundation and the upstream app maintainers do not publish or endorse
+this independent build.
+
+Changes for Companion Phone include a distinct Android application and
+registration identity, original phone artwork, per-server opt-in for
+incoming calls, local notification handling, Android Telecom controls,
+authenticated call signaling and two-way audio using the upstream
+WebRTC module. Build definitions, generated dependency locks, settings,
+strings and tests have been adjusted for this distribution.
+
+The original Android project is distributed under the Apache License,
+Version 2.0. The complete license is included as LICENSE.md. The APK
+contains both documents under assets and retains the third-party
+license information available under Companion app settings.

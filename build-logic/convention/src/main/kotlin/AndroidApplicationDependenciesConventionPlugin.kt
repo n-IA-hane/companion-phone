@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 import com.android.build.api.dsl.ApplicationExtension
 import io.homeassistant.companion.android.getPluginId
 import org.gradle.api.Plugin
@@ -27,6 +28,7 @@ class AndroidApplicationDependenciesConventionPlugin : Plugin<Project> {
                     "implementation"(project(":common"))
                     "implementation"(project(":microwakeword"))
                     "implementation"(project(":webrtc"))
+                    "implementation"(libs.core.telecom)
 
                     "implementation"(libs.blurView)
                     "implementation"(libs.haze)

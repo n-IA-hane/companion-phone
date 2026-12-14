@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.common.data.integration.impl
 
 import io.homeassistant.companion.android.common.data.HomeAssistantVersion
@@ -10,6 +11,7 @@ import io.homeassistant.companion.android.common.data.integration.IntegrationExc
 import io.homeassistant.companion.android.common.data.integration.IntegrationRepository
 import io.homeassistant.companion.android.common.data.integration.impl.IntegrationRepositoryImpl.Companion.PREF_ASK_NOTIFICATION_PERMISSION
 import io.homeassistant.companion.android.common.data.integration.impl.entities.EntityResponse
+import io.homeassistant.companion.android.common.data.integration.impl.entities.RegisterDeviceIntegrationRequest
 import io.homeassistant.companion.android.common.data.servers.ServerConnectionStateProvider
 import io.homeassistant.companion.android.common.data.servers.ServerManager
 import io.homeassistant.companion.android.common.data.servers.UrlState
@@ -192,6 +194,39 @@ class IntegrationRepositoryImplTest {
 
         coVerify { localStorage.putBoolean("${serverID}_$PREF_ASK_NOTIFICATION_PERMISSION", true) }
         coVerify { localStorage.putBoolean("${otherServerId}_$PREF_ASK_NOTIFICATION_PERMISSION", false) }
+    }
+
+    @Test
+    fun `Given NativeCalls when the phone opts in then advertise only on the trusted registration`() = runTest {
+        val phone = IntegrationRepositoryImpl(
+            integrationService, serverManager, serverID, localStorage, "", "", "", "",
+            phonePackage = "io.github.niahane.companionphone",
+        )
+        var enabled = false
+        coEvery { localStorage.getBooleanOrNull("${serverID}_native_calls") } answers { enabled }
+        coEvery { localStorage.getBooleanOrNull("${serverID}_trusted") } returns true
+        coEvery { localStorage.putBoolean("${serverID}_native_calls", any()) } answers { enabled = secondArg() }
+        coEvery { localStorage.getString(any()) } returns null
+        coEvery { integrationService.callWebhook(any(), any()) } answers {
+            Response.success("content".toResponseBody())
+        }
+        assertEquals(false, phone.acceptsNativeCalls())
+        phone.setNativeCallsEnabled(true)
+        assertEquals(true, phone.acceptsNativeCalls())
+        assertEquals(false, repository.acceptsNativeCalls())
+        coVerify {
+            integrationService.callWebhook(any(), match {
+                it is RegisterDeviceIntegrationRequest && it.data.appData?.get("native_calls") == 1
+            })
+        }
+        coEvery { localStorage.getBooleanOrNull("${serverID}_trusted") } returns false
+        assertEquals(false, phone.acceptsNativeCalls())
+        phone.setNativeCallsEnabled(false)
+        coVerify {
+            integrationService.callWebhook(any(), match {
+                it is RegisterDeviceIntegrationRequest && it.data.appData?.containsKey("native_calls") == false
+            })
+        }
     }
 
     @Nested

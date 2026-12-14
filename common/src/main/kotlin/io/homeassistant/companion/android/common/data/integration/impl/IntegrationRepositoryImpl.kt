@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.common.data.integration.impl
 
 import androidx.annotation.VisibleForTesting
@@ -88,6 +89,7 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
     @NamedModel private val model: String,
     @NamedOsVersion private val osVersion: String,
     @NamedDeviceId private val deviceId: String,
+    @Assisted private val phonePackage: String? = null,
 ) : IntegrationRepository {
 
     companion object {
@@ -108,6 +110,7 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
         private const val PREF_SESSION_TIMEOUT = "session_timeout"
         private const val PREF_SESSION_EXPIRE = "session_expire"
         private const val PREF_TRUSTED = "trusted"
+        private const val PREF_NATIVE_CALLS = "native_calls"
         private const val PREF_SEC_WARNING_NEXT = "sec_warning_last"
         private const val PREF_LAST_USED_PIPELINE_ID = "last_used_pipeline"
         private const val PREF_LAST_USED_PIPELINE_STT = "last_used_pipeline_stt"
@@ -130,11 +133,12 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
 
     override suspend fun registerDevice(deviceRegistration: DeviceRegistration) {
         val request = createUpdateRegistrationRequest(deviceRegistration)
-        request.appId = APP_ID
-        request.appName = APP_NAME
+        request.appId = phonePackage ?: APP_ID
+        request.appName = if (phonePackage == null) APP_NAME else "Companion Phone"
         request.osName = OS_NAME
         request.supportsEncryption = false
-        request.deviceId = deviceId
+        // HA also keys trackers by device ID alone. Keep the official registration independent.
+        request.deviceId = phonePackage?.let { "${it}_$deviceId" } ?: deviceId
 
         val url = connectionStateProvider().urlFlow().firstUrlOrNull {
             "Insecure state to register a device"
@@ -254,6 +258,7 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
         localStorage.remove("${serverId}_$PREF_SESSION_TIMEOUT")
         localStorage.remove("${serverId}_$PREF_SESSION_EXPIRE")
         localStorage.remove("${serverId}_$PREF_TRUSTED")
+        localStorage.remove("${serverId}_$PREF_NATIVE_CALLS")
         localStorage.remove("${serverId}_$PREF_SEC_WARNING_NEXT")
         localStorage.remove("${serverId}_$PREF_LAST_USED_PIPELINE_ID")
         localStorage.remove("${serverId}_$PREF_LAST_USED_PIPELINE_STT")
@@ -359,6 +364,15 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
         localStorage.putLong("${serverId}_$PREF_SESSION_EXPIRE", value)
 
     private suspend fun getSessionExpireMillis(): Long = localStorage.getLong("${serverId}_$PREF_SESSION_EXPIRE") ?: 0
+
+    override suspend fun acceptsNativeCalls(): Boolean = phonePackage != null &&
+        localStorage.getBooleanOrNull("${serverId}_$PREF_NATIVE_CALLS") == true && isTrusted()
+
+    override suspend fun setNativeCallsEnabled(enabled: Boolean) {
+        require(!enabled || (phonePackage != null && isTrusted())) { "Native calls require a trusted server" }
+        localStorage.putBoolean("${serverId}_$PREF_NATIVE_CALLS", enabled)
+        updateRegistration(DeviceRegistration(), allowReregistration = false)
+    }
 
     override suspend fun isTrusted(): Boolean = localStorage.getBooleanOrNull("${serverId}_$PREF_TRUSTED") ?: true
 
@@ -738,6 +752,7 @@ class IntegrationRepositoryImpl @AssistedInject constructor(
         val pushToken = deviceRegistration.pushToken ?: oldDeviceRegistration.pushToken
 
         val appData = mutableMapOf<String, Any>("push_websocket_channel" to deviceRegistration.pushWebsocket)
+        if (acceptsNativeCalls()) appData[PREF_NATIVE_CALLS] = 1
         if (!pushToken.isNullOrBlank()) {
             appData["push_url"] = PUSH_URL
             appData["push_token"] = pushToken

@@ -1,6 +1,9 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.settings.server
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
@@ -10,6 +13,7 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
@@ -29,7 +33,10 @@ import androidx.preference.SwitchPreference
 import dagger.hilt.android.AndroidEntryPoint
 import io.homeassistant.companion.android.R
 import io.homeassistant.companion.android.authenticator.Authenticator.Companion.AuthenticationResult
+import io.homeassistant.companion.android.calls.canReceiveNativeCalls
+import io.homeassistant.companion.android.calls.supportsNativeCalls
 import io.homeassistant.companion.android.common.R as commonR
+import io.homeassistant.companion.android.common.util.SdkVersion
 import io.homeassistant.companion.android.frontend.navigation.FrontendTarget
 import io.homeassistant.companion.android.launch.LaunchActivity
 import io.homeassistant.companion.android.launch.intentLaunchWithNavigateTo
@@ -64,6 +71,46 @@ class ServerSettingsFragment :
 
     private var serverId = -1
 
+    private val requestCallPermissions = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        if (requireContext().canReceiveNativeCalls()) updateNativeCalls(true)
+    }
+
+    private fun updateNativeCalls(enabled: Boolean) {
+        val preference = findPreference<SwitchPreference>("native_calls") ?: return
+        preference.isEnabled = false
+        lifecycleScope.launch {
+            val updated = presenter.setNativeCallsEnabled(enabled)
+            preference.isChecked = presenter.acceptsNativeCalls()
+            preference.isEnabled = true
+            preference.setSummary(
+                if (updated) commonR.string.native_calls_summary else commonR.string.native_calls_registration_failed,
+            )
+        }
+    }
+
+    private fun configureNativeCalls() {
+        if (!requireContext().supportsNativeCalls()) return
+        val preference = findPreference<SwitchPreference>("native_calls") ?: return
+        lifecycleScope.launch {
+            preference.isChecked = presenter.acceptsNativeCalls()
+            preference.isVisible = true
+        }
+        preference.setOnPreferenceChangeListener { _, requested ->
+            if (requested == true && !requireContext().canReceiveNativeCalls()) {
+                val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
+                if (SdkVersion.isAtLeast(Build.VERSION_CODES.TIRAMISU)) {
+                    permissions += Manifest.permission.POST_NOTIFICATIONS
+                }
+                requestCallPermissions.launch(permissions.toTypedArray())
+            } else {
+                updateNativeCalls(requested == true)
+            }
+            false
+        }
+    }
+
     private var serverDeleteDialog: AlertDialog? = null
     private var serverDeleteHandler = Handler(Looper.getMainLooper())
 
@@ -77,6 +124,7 @@ class ServerSettingsFragment :
         preferenceManager.preferenceDataStore = presenter.getPreferenceDataStore()
 
         setPreferencesFromResource(R.xml.preferences_server, rootKey)
+        configureNativeCalls()
 
         val onChangeUrlValidator = OnPreferenceChangeListener { _, newValue ->
             val isValid = newValue.toString().isBlank() || newValue.toString().toHttpUrlOrNull() != null

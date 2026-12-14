@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.loading
 
 import androidx.compose.animation.core.Animatable
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -46,6 +48,7 @@ import io.homeassistant.companion.android.common.compose.theme.HADimens
 import io.homeassistant.companion.android.common.compose.theme.HATextStyle
 import io.homeassistant.companion.android.common.compose.theme.HAThemeForPreview
 import io.homeassistant.companion.android.common.compose.theme.LocalHAColorScheme
+import io.homeassistant.companion.android.common.util.isCompanionPhone
 import io.homeassistant.companion.android.util.compose.HAPreviews
 
 /**
@@ -111,6 +114,17 @@ private val BRAND_TEXT_SPACING = HADimens.SPACE1
 
 @Composable
 fun LoadingScreen(modifier: Modifier = Modifier, showBrand: Boolean = false) {
+    if (LocalContext.current.isCompanionPhone()) {
+        // Match the independent launcher artwork throughout the native startup sequence.
+        androidx.compose.foundation.layout.Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Image(
+                imageVector = ImageVector.vectorResource(R.drawable.app_icon_launch),
+                contentDescription = stringResource(commonR.string.companion_phone_name),
+                modifier = Modifier.size(ICON_SIZE),
+            )
+        }
+        return
+    }
     // Skip the fade-in in previews and screenshot tests, which capture the first frame
     val initialAlpha = if (LocalInspectionMode.current) 1f else 0f
     val brandAlpha = remember { Animatable(initialAlpha) }

@@ -1,3 +1,19 @@
+# Companion Phone for Android
+
+**Independent test build 2026.12.0-test.1 by n-IA-hane.** This fork adds incoming
+audio calls to the Android app using Home Assistant authentication, local push,
+Android Telecom and WebRTC. The Open Home Foundation and the upstream app
+maintainers do not publish or endorse this build.
+
+The phone package is `io.github.niahane.companionphone`. It can coexist with
+the official app. The original software is licensed under the [Apache License
+2.0](LICENSE.md). See the [change and attribution notice](NOTICE).
+
+## Original upstream README
+
+The original project description and links below refer to the upstream app.
+Its store listings, support channels and build badges cover that project.
+
 # Home Assistant Companion for Android
 
 [![Build Status](https://github.com/home-assistant/android/actions/workflows/onPush.yml/badge.svg)](https://github.com/home-assistant/android/actions/workflows/onPush.yml)

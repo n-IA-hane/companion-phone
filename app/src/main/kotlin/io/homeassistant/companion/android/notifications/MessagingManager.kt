@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.notifications
 
 import android.Manifest
@@ -68,6 +69,7 @@ import io.github.timoptr.mdiicons.toBitmap
 import io.homeassistant.companion.android.BuildConfig
 import io.homeassistant.companion.android.R
 import io.homeassistant.companion.android.authenticator.Authenticator
+import io.homeassistant.companion.android.calls.NativeCallDispatcher
 import io.homeassistant.companion.android.common.R as commonR
 import io.homeassistant.companion.android.common.data.prefs.PrefsRepository
 import io.homeassistant.companion.android.common.data.servers.ServerManager
@@ -99,6 +101,7 @@ import io.homeassistant.companion.android.common.util.getActiveNotificationGroup
 import io.homeassistant.companion.android.common.util.getIntOrNull
 import io.homeassistant.companion.android.common.util.getStringOrNull
 import io.homeassistant.companion.android.common.util.isAutomotive
+import io.homeassistant.companion.android.common.util.isCompanionPhone
 import io.homeassistant.companion.android.common.util.jsonArrayOrNull
 import io.homeassistant.companion.android.common.util.jsonObjectOrNull
 import io.homeassistant.companion.android.common.util.kotlinJsonMapper
@@ -168,6 +171,7 @@ class MessagingManager @Inject constructor(
     private val defaultAssistantManager: DefaultAssistantManager,
     private val bluetoothSensorManager: BluetoothSensorManager,
     private val clock: Clock,
+    private val nativeCallDispatcher: NativeCallDispatcher,
 ) {
     companion object {
         private const val APP_PREFIX = "app://"
@@ -354,6 +358,11 @@ class MessagingManager @Inject constructor(
 
     fun handleMessage(notificationData: Map<String, String>, source: String) {
         mainScope.launch {
+            // Call commands are ephemeral. Never persist or replay them as ordinary notifications.
+            if (notificationData[NotificationData.MESSAGE] == NativeCallDispatcher.COMMAND && context.isCompanionPhone()) {
+                nativeCallDispatcher.receive(notificationData)
+                return@launch
+            }
             var now = System.currentTimeMillis()
             var jsonData = notificationData
             val notificationId: Long

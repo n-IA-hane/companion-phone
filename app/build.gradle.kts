@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 plugins {
     alias(libs.plugins.homeassistant.android.application)
     alias(libs.plugins.homeassistant.android.flavor)
@@ -19,6 +20,16 @@ android {
                 // We want to keep the translations in the final AAB for all the language
                 enableSplit = false
             }
+        }
+    }
+
+    productFlavors {
+        named("minimal") {
+            applicationId = "io.github.niahane.companionphone"
+            applicationIdSuffix = ""
+            versionName = "2026.12.0-test.1"
+            versionNameSuffix = ""
+            versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 202612001
         }
     }
 
@@ -51,4 +62,9 @@ dependencies {
     // Most of the dependencies are coming from the convention plugin to avoid duplication with `:automotive` module.
     "fullImplementation"(libs.car.projected)
     ksp(project(":provides-sensor-processor"))
+}
+
+// The phone build receives local push over the authenticated Home Assistant WebSocket.
+tasks.matching { it.name.startsWith("processMinimal") && it.name.endsWith("GoogleServices") }.configureEach {
+    enabled = false
 }

@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.common.data
 
 import android.content.Context
@@ -6,6 +7,7 @@ import android.os.Build
 import android.webkit.CookieManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.homeassistant.companion.android.common.BuildConfig
+import io.homeassistant.companion.android.common.util.isCompanionPhone
 import io.homeassistant.companion.android.common.util.kotlinJsonMapper
 import io.homeassistant.companion.android.di.OkHttpConfigurator
 import java.util.concurrent.TimeUnit
@@ -76,7 +78,8 @@ class HomeAssistantApis @Inject constructor(
 
     private suspend fun configureOkHttpClient(): OkHttpClient.Builder = withContext(Dispatchers.Default) {
         val builder = OkHttpClient.Builder()
-        if (BuildConfig.DEBUG) {
+        // The call API exchanges authenticated requests, audio descriptions and ICE credentials.
+        if (BuildConfig.DEBUG && !appContext.isCompanionPhone()) {
             builder.addInterceptor(
                 HttpLoggingInterceptor().apply {
                     level = HttpLoggingInterceptor.Level.BODY

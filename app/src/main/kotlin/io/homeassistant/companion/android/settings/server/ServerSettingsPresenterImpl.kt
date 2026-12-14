@@ -1,9 +1,11 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.settings.server
 
 import androidx.preference.PreferenceDataStore
 import io.homeassistant.companion.android.common.data.network.WifiHelper
 import io.homeassistant.companion.android.common.data.servers.ServerManager
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -112,6 +114,18 @@ class ServerSettingsPresenterImpl @Inject constructor(
             }
         }
         mainScope.cancel()
+    }
+
+    override suspend fun acceptsNativeCalls(): Boolean = serverManager.integrationRepository(serverId).acceptsNativeCalls()
+
+    override suspend fun setNativeCallsEnabled(enabled: Boolean): Boolean = try {
+        serverManager.integrationRepository(serverId).setNativeCallsEnabled(enabled)
+        true
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        Timber.w("Could not update incoming calls for server %d (%s)", serverId, error.javaClass.simpleName)
+        false
     }
 
     override suspend fun hasMultipleServers(): Boolean = serverManager.servers().size > 1

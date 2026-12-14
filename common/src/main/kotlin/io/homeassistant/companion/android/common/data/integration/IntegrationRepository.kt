@@ -1,5 +1,8 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.common.data.integration
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import io.homeassistant.companion.android.common.data.LocalStorage
 import io.homeassistant.companion.android.common.data.integration.impl.IntegrationRepositoryImpl
 import io.homeassistant.companion.android.common.data.integration.impl.IntegrationService
@@ -8,6 +11,7 @@ import io.homeassistant.companion.android.common.data.servers.ServerManager
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.AssistPipelineEvent
 import io.homeassistant.companion.android.common.data.websocket.impl.entities.GetConfigResponse
 import io.homeassistant.companion.android.common.util.di.SuspendProvider
+import io.homeassistant.companion.android.common.util.isCompanionPhone
 import io.homeassistant.companion.android.di.qualifiers.NamedDeviceId
 import io.homeassistant.companion.android.di.qualifiers.NamedIntegrationStorage
 import io.homeassistant.companion.android.di.qualifiers.NamedManufacturer
@@ -69,6 +73,12 @@ interface IntegrationRepository {
     suspend fun registerSensor(sensorRegistration: SensorRegistration<Any>)
     suspend fun updateSensors(sensors: List<SensorRegistration<Any>>): Boolean
 
+    /** Whether this registration accepts native incoming calls. */
+    suspend fun acceptsNativeCalls(): Boolean
+
+    /** Store this server's opt-in and update the advertised mobile app capability. */
+    suspend fun setNativeCallsEnabled(enabled: Boolean)
+
     suspend fun isTrusted(): Boolean
 
     suspend fun setTrusted(trusted: Boolean)
@@ -113,6 +123,7 @@ internal class IntegrationRepositoryFactory @Inject constructor(
     @NamedModel private val model: String,
     @NamedOsVersion private val osVersion: String,
     @NamedDeviceId private val deviceId: String,
+    @ApplicationContext private val context: Context,
 ) {
     suspend fun create(serverId: Int): IntegrationRepositoryImpl {
         return IntegrationRepositoryImpl(
@@ -124,6 +135,7 @@ internal class IntegrationRepositoryFactory @Inject constructor(
             model = model,
             osVersion = osVersion,
             deviceId = deviceId,
+            phonePackage = context.packageName.takeIf { context.isCompanionPhone() },
         )
     }
 }

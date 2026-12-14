@@ -1,3 +1,4 @@
+// Modified by n-IA-hane for Companion Phone, an independent Android build. See NOTICE.
 package io.homeassistant.companion.android.common.util
 
 import android.annotation.SuppressLint
@@ -18,6 +19,11 @@ import java.net.URISyntaxException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+
+private const val PHONE_APP = "io.github.niahane.companionphone"
+
+/** Whether this installation uses the dedicated Companion Phone registration and local push. */
+fun Context.isCompanionPhone(): Boolean = packageName == PHONE_APP || packageName == "$PHONE_APP.debug"
 
 private const val MARKET_PREFIX = "https://play.google.com/store/apps/details?id="
 
