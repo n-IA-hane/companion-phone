@@ -56,7 +56,7 @@ This test build handles one incoming audio call at a time. Native outgoing calls
 
 Opening a dashboard or receiving a ring proves that the phone can reach Home Assistant. The conversation needs its own WebRTC audio path.
 
-With **test.2** and the matching VoIP Stack update, both ends use the [Home Assistant WebRTC settings](https://www.home-assistant.io/integrations/web_rtc/). STUN helps peers find a direct route. Some mobile networks require a TURN relay. If Home Assistant supplies one, the app requests its current credentials when you answer. A working VPN can also provide a direct route. No phone-side SIP settings are required. The earlier test.1 app does not fetch ICE servers.
+With **test.2** and the matching VoIP Stack update, both ends use the [Home Assistant WebRTC settings](https://www.home-assistant.io/integrations/web_rtc/). STUN helps peers find a direct route. Some mobile networks require a TURN relay. If Home Assistant supplies one, the app requests its current credentials when you answer. A working VPN can also provide a direct route. No phone-side SIP settings are required. The earlier test.1 app does not fetch ICE servers. See the [Android 17 relay tests](TEST_2_LAB.md) for what we verified with test.2.
 
 ## Troubleshooting
 

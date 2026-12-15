@@ -27,7 +27,7 @@ Now call that extension from another phone. The PBX handles SIP and routing. Com
 
 You can ring several clients together. Declining on one handset lets the others keep ringing. Once you answer, Android handles the call audio route. The notification offers mute, unmute and hangup.
 
-[Installation and troubleshooting](docs/Android-user-guide.md) · [What we tested](docs/Test-report.md)
+[Installation and troubleshooting](docs/Android-user-guide.md) · [Published APK tests](docs/Test-report.md) · [Android 17 and TURN tests on dev](docs/TEST_2_LAB.md)
 
 ## Which app is this?
 
